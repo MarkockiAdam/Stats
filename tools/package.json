@@ -1,0 +1,18 @@
+{
+  "name": "@stats/tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node --experimental-strip-types src/migrate.ts",
+    "seed": "node --experimental-strip-types src/seed.ts",
+    "backup": "node --experimental-strip-types src/backup.ts",
+    "db:serve": "node --experimental-strip-types src/dev-db.ts"
+  },
+  "dependencies": {
+    "@stats/core": "workspace:*",
+    "@stats/db": "workspace:*",
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "latest",
+    "pg": "^8.13.0"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "stats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "pnpm --filter @stats/worker dev",
+    "dev:db": "pnpm --filter @stats/tools db:serve",
+    "migrate": "pnpm --filter @stats/tools migrate",
+    "seed": "pnpm --filter @stats/tools seed",
+    "backup": "pnpm --filter @stats/tools backup",
+    "build": "pnpm --filter @stats/sdk-web build && pnpm --filter @stats/dashboard build",
+    "deploy": "pnpm build && pnpm --filter @stats/worker deploy"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.0"
+  },
+  "packageManager": "pnpm@10.0.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

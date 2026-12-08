@@ -1,0 +1,21 @@
+{
+  "name": "@stats/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@stats/core": "workspace:*",
+    "@stats/db": "workspace:*",
+    "@stats/connectors": "workspace:*",
+    "hono": "^4.6.0",
+    "jose": "^5.9.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "wrangler": "^4.0.0"
+  }
+}

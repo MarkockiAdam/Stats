@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.log
+.DS_Store
+.gstack/
+backups/
+.pglite/
+coverage/
+sdk-swift/.build/
+sdk-swift/.swiftpm/

@@ -1,0 +1,14 @@
+{
+  "name": "@stats/connectors",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@stats/core": "workspace:*",
+    "@stats/db": "workspace:*",
+    "jose": "^5.9.0"
+  }
+}
