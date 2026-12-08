@@ -1,0 +1,29 @@
+{
+  // One Worker does everything; see ARCHITECTURE.md. Free plan only: no Queues, no R2, no Hyperdrive.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stats",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "../dashboard/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/e", "/e/*", "/c", "/api/*", "/hooks/*", "/mcp", "/health"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "ProjectRoom" },
+      { "name": "SCHEDULER", "class_name": "Scheduler" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProjectRoom", "Scheduler"] }],
+  "triggers": { "crons": ["* * * * *", "17 3 * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "FLUSH_MINUTES": "60"
+  },
+  "observability": { "enabled": true }
+  // Secrets (set with `wrangler secret put`): DATABASE_URL, ENCRYPTION_KEY, FIREBASE_PROJECT_ID, ALLOWED_EMAILS
+}

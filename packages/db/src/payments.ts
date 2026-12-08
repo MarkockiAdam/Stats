@@ -19,6 +19,20 @@ export async function bindCustomer(
        email_hash = coalesce(customers.email_hash, excluded.email_hash)`,
     [projectId, provider, customerId, link.visitorId ?? null, link.userId ?? null, link.emailHash ?? null],
   );
+  // Payments can arrive before the event that links the customer (e.g. Stripe sends invoice.paid
+  // before checkout.session.completed): attribute them now.
+  if (link.visitorId) {
+    await sql.query(
+      `update payments set visitor_id = $4::bigint
+       where project_id = $1 and provider = $2 and provider_customer_id = $3 and visitor_id is null`,
+      [projectId, provider, customerId, link.visitorId],
+    );
+    await sql.query(
+      `update subscriptions set visitor_id = $4::bigint
+       where project_id = $1 and provider = $2 and provider_customer_id = $3 and visitor_id is null`,
+      [projectId, provider, customerId, link.visitorId],
+    );
+  }
 }
 
 /** USD value of 1 unit of `currency` on `day`, from the most recent stored rate on or before it. */
@@ -124,7 +138,9 @@ export async function recordPayment(
        fees = coalesce(excluded.fees, payments.fees),
        net = coalesce(excluded.net, payments.net),
        usd_net = coalesce(excluded.usd_net, payments.usd_net),
-       usd_gross = case when payments.fx_rate is null then excluded.usd_gross else payments.usd_gross end,
+       -- Stripe refunds arrive as a running total per charge: the latest total wins.
+       gross = case when payments.kind = 'refund' then excluded.gross else payments.gross end,
+       usd_gross = case when payments.kind = 'refund' or payments.fx_rate is null then excluded.usd_gross else payments.usd_gross end,
        fx_rate = coalesce(payments.fx_rate, excluded.fx_rate),
        visitor_id = coalesce(payments.visitor_id, excluded.visitor_id),
        user_id = coalesce(payments.user_id, excluded.user_id),

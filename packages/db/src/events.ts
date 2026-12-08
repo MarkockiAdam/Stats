@@ -209,3 +209,20 @@ export async function writeBatch(sql: Sql, events: StoredEvent[]): Promise<numbe
     return n;
   });
 }
+
+/**
+ * An app install opened from a link on the website (the link carried the web visitor id):
+ * if the install has no better source of its own, it inherits the web visit's first touch.
+ */
+export async function linkWebVisitor(sql: Sql, projectId: string, appVisitorId: string, webVisitorId: string): Promise<void> {
+  await sql.query(
+    `update identities a set
+       first_channel = w.first_channel, first_source = w.first_source, first_referrer = w.first_referrer,
+       first_medium = w.first_medium, first_campaign = w.first_campaign, first_landing = w.first_landing,
+       user_id = coalesce(a.user_id, w.user_id)
+     from identities w
+     where a.project_id = $1 and a.visitor_id = $2::bigint and w.project_id = $1 and w.visitor_id = $3::bigint
+       and a.first_channel in ('app_store', 'direct')`,
+    [projectId, appVisitorId, webVisitorId],
+  );
+}
