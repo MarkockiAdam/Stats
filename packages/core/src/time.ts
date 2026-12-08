@@ -41,3 +41,29 @@ export function addDays(day: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+/** Offset of `timeZone` from UTC at `date`, in ms (e.g. +3_600_000 for CET in winter). */
+export function tzOffsetMs(date: Date, timeZone: string): number {
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const p: Record<string, number> = {};
+  for (const part of f.formatToParts(date)) if (part.type !== "literal") p[part.type] = Number(part.value);
+  const asUtc = Date.UTC(p.year!, p.month! - 1, p.day!, p.hour! % 24, p.minute!, p.second!);
+  return asUtc - Math.floor(date.getTime() / 1000) * 1000;
+}
+
+/** The UTC instant of local midnight starting `day` (YYYY-MM-DD) in `timeZone`. */
+export function zonedMidnight(day: string, timeZone: string): Date {
+  const guess = Date.parse(day + "T00:00:00Z");
+  let t = guess - tzOffsetMs(new Date(guess), timeZone);
+  t = guess - tzOffsetMs(new Date(t), timeZone);
+  return new Date(t);
+}

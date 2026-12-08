@@ -46,3 +46,8 @@ export function randomHex(bytes = 32): string {
   crypto.getRandomValues(b);
   return toHex(b);
 }
+
+/** Visitor id of an app install: stable for the life of the install, scoped to the project. */
+export function appVisitorId(projectId: string, installId: string): Promise<string> {
+  return hash64(`app:${projectId}:${installId.toLowerCase()}`);
+}
