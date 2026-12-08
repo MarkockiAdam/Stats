@@ -53,7 +53,7 @@ export async function ingestWeb(request: Request, env: Env): Promise<Response> {
   const ua = request.headers.get("user-agent") ?? "";
   const lang = (request.headers.get("accept-language") ?? "").split(",")[0]?.trim().slice(0, 20) || null;
   try {
-    const r = await roomFor(env, key.projectId).ingestWeb({ propertyId: key.propertyId, payload, ip, ua, geo: geoOf(request), lang });
+    const r = await roomFor(env, key.projectId).ingestWeb({ projectId: key.projectId, propertyId: key.propertyId, payload, ip, ua, geo: geoOf(request), lang });
     // The visitor token lets a site pass the visitor into checkout (see sdk-web).
     return r.ok ? reply(202, { v: r.visitor }) : reply(202, { ignored: r.reason });
   } catch (e) {
@@ -69,7 +69,7 @@ export async function ingestApp(request: Request, env: Env): Promise<Response> {
   const key = parseSiteKey(payload.k);
   if (!key) return reply(400, { error: "bad app key" });
   try {
-    const r = await roomFor(env, key.projectId).ingestApp({ propertyId: key.propertyId, payload, geo: geoOf(request) });
+    const r = await roomFor(env, key.projectId).ingestApp({ projectId: key.projectId, propertyId: key.propertyId, payload, geo: geoOf(request) });
     // 400 only for things a retry can't fix; the SDK drops the batch then.
     if (!r.ok && (r.reason === "invalid install_id" || r.reason === "unknown app key")) return reply(400, { error: r.reason });
     return reply(r.ok ? 202 : 503, r.ok ? { accepted: r.accepted } : { error: r.reason });
@@ -85,7 +85,7 @@ export async function ingestCrawl(request: Request, env: Env): Promise<Response>
   const key = parseSiteKey(body?.k);
   if (!key || typeof body?.ua !== "string" || typeof body?.u !== "string") return reply(400, { error: "bad payload" });
   try {
-    const r = await roomFor(env, key.projectId).ingestCrawl({ propertyId: key.propertyId, ua: body.ua, url: body.u, geo: geoOf(request) });
+    const r = await roomFor(env, key.projectId).ingestCrawl({ projectId: key.projectId, propertyId: key.propertyId, ua: body.ua, url: body.u, geo: geoOf(request) });
     return reply(202, r.ok ? { ok: true } : { ignored: r.reason });
   } catch {
     return reply(202, { ignored: "temporarily unavailable" });

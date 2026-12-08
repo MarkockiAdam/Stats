@@ -115,15 +115,29 @@ export class ProjectRoom extends DurableObject<Env> {
     await this.ctx.storage.put("config", cfg);
   }
 
-  private async config(): Promise<RoomConfig | null> {
+  private missingUntil = 0;
+
+  /**
+   * The room's settings. If the room has none (new room, or storage lost), they are loaded
+   * from Postgres once. `projectId` comes from the site key of incoming events, so a room
+   * can recover even if nobody called init(). Unknown projects are remembered for 10 minutes
+   * so stray keys can't keep waking the database.
+   */
+  private async config(projectId?: string): Promise<RoomConfig | null> {
     if (this.cfg) return this.cfg;
-    // First event for this project since the room was created: load from Postgres once.
-    const projectId = await this.ctx.storage.get<string>("project_id");
-    if (!projectId) return null;
+    if (Date.now() < this.missingUntil) return null;
+    let id = await this.ctx.storage.get<string>("project_id");
+    if (!id && projectId) id = projectId;
+    if (!id) return null;
     const sql = await openDb(this.env);
     try {
-      const cfg = await buildRoomConfig(sql, this.env, projectId);
-      if (cfg) await this.setConfig(cfg);
+      const cfg = await buildRoomConfig(sql, this.env, id);
+      if (cfg) {
+        await this.init(id);
+        await this.setConfig(cfg);
+      } else {
+        this.missingUntil = Date.now() + 10 * 60_000;
+      }
       return cfg;
     } finally {
       await sql.close();
@@ -214,8 +228,8 @@ export class ProjectRoom extends DurableObject<Env> {
 
   // ───────────── ingest ─────────────
 
-  async ingestWeb(input: { propertyId: string; payload: WebPayload; ip: string; ua: string; geo: Geo; lang: string | null }): Promise<{ ok: boolean; visitor?: string; reason?: string }> {
-    const cfg = await this.config();
+  async ingestWeb(input: { projectId?: string; propertyId: string; payload: WebPayload; ip: string; ua: string; geo: Geo; lang: string | null }): Promise<{ ok: boolean; visitor?: string; reason?: string }> {
+    const cfg = await this.config(input.projectId);
     if (!cfg) return { ok: false, reason: "unknown project" };
     const property = cfg.properties.find((p) => p.id === input.propertyId);
     if (!property || property.kind !== "web") return { ok: false, reason: "unknown site key" };
@@ -270,8 +284,8 @@ export class ProjectRoom extends DurableObject<Env> {
     return { ok: true, visitor: visitorToken(visitor) };
   }
 
-  async ingestApp(input: { propertyId: string; payload: AppPayload; geo: Geo }): Promise<{ ok: boolean; accepted?: number; reason?: string }> {
-    const cfg = await this.config();
+  async ingestApp(input: { projectId?: string; propertyId: string; payload: AppPayload; geo: Geo }): Promise<{ ok: boolean; accepted?: number; reason?: string }> {
+    const cfg = await this.config(input.projectId);
     if (!cfg) return { ok: false, reason: "unknown project" };
     const property = cfg.properties.find((p) => p.id === input.propertyId);
     if (!property || property.kind === "web") return { ok: false, reason: "unknown app key" };
@@ -328,8 +342,8 @@ export class ProjectRoom extends DurableObject<Env> {
   }
 
   /** Server-side hit from an AI crawler (sent by a site's middleware). */
-  async ingestCrawl(input: { propertyId: string; ua: string; url: string; geo: Geo }): Promise<{ ok: boolean; reason?: string }> {
-    const cfg = await this.config();
+  async ingestCrawl(input: { projectId?: string; propertyId: string; ua: string; url: string; geo: Geo }): Promise<{ ok: boolean; reason?: string }> {
+    const cfg = await this.config(input.projectId);
     const property = cfg?.properties.find((p) => p.id === input.propertyId);
     if (!cfg || !property) return { ok: false, reason: "unknown site key" };
     const bot = aiCrawler(input.ua);

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dashboard", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "@stats/dashboard", "dev"], "port": 5173 }
+  ]
+}
