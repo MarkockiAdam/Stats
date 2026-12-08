@@ -713,7 +713,7 @@ export async function payingVisitors(sql: Sql, projectId: string, range: Range, 
 }
 
 export async function journey(sql: Sql, projectId: string, visitorId: string, limit = 500) {
-  const [identity] = await sql.query(
+  const [identity] = await sql.query<Record<string, any>>(
     `select visitor_id::text, platform, first_seen, last_seen, user_id, first_channel, first_source, first_referrer,
             first_medium, first_campaign, first_landing, last_channel, last_source, last_campaign, country, device, ads_attribution
      from identities where project_id = $1 and visitor_id = $2::bigint`,
@@ -735,7 +735,7 @@ export async function journey(sql: Sql, projectId: string, visitorId: string, li
     ...payments.map((pm: any) => ({ ...pm, ts: iso(pm.ts), type: "payment" as const })),
   ].sort((a, b) => a.ts.localeCompare(b.ts));
   return {
-    identity: identity ? { ...identity, first_seen: iso(identity.first_seen), last_seen: iso(identity.last_seen) } : null,
+    identity: identity ? ({ ...identity, first_seen: iso(identity.first_seen), last_seen: iso(identity.last_seen) } as Record<string, any>) : null,
     timeline: items,
   };
 }

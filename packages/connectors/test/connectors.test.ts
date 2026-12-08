@@ -73,7 +73,7 @@ describe("RevenueCat", () => {
     const initial = parseRevenueCat(rc({ type: "INITIAL_PURCHASE", ...month }));
     expect(initial.payments[0]!.kind).toBe("new");
     expect(initial.subscriptions[0]).toMatchObject({ status: "active", interval: "month", mrr_usd: 4.99 });
-    const trial = parseRevenueCat(rc({ type: "INITIAL_PURCHASE", period_type: "TRIAL", price: 0, ...{ ...month, price: 0 } }));
+    const trial = parseRevenueCat(rc({ type: "INITIAL_PURCHASE", period_type: "TRIAL", ...month, price: 0 }));
     expect(trial.subscriptions[0]!.status).toBe("trialing");
     expect(trial.payments[0]!.kind).toBe("trial_start");
     const renewal = parseRevenueCat(rc({ type: "RENEWAL", is_trial_conversion: true, transaction_id: "2000000222", ...month }));

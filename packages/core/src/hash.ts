@@ -1,7 +1,7 @@
 const enc = new TextEncoder();
 
 export async function sha256(input: string | Uint8Array): Promise<Uint8Array> {
-  const data = typeof input === "string" ? enc.encode(input) : input;
+  const data = typeof input === "string" ? enc.encode(input) : new Uint8Array(input);
   return new Uint8Array(await crypto.subtle.digest("SHA-256", data));
 }
 

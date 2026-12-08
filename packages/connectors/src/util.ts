@@ -1,6 +1,6 @@
 /** Decompresses gzip bytes (Workers and Node both have DecompressionStream). */
 export async function gunzip(data: ArrayBuffer | Uint8Array): Promise<string> {
-  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  const bytes = data instanceof Uint8Array ? new Uint8Array(data) : new Uint8Array(data);
   // not gzip (magic 1f 8b): plain text
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
