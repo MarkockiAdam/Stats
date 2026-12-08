@@ -144,7 +144,7 @@ Stripe follows the same shape: Stripe webhook → signature check → Postgres �
 2. Firebase gives the browser an **ID token** (a signed pass that refreshes itself).
 3. Every API call sends it. The Worker checks the signature against Google's public keys and loads your workspace.
 4. Neon wakes up (about half a second the first time), answers, and goes back to sleep 5 minutes after you stop.
-5. Overview numbers come from **rollups** plus the room's buffer. Funnels, journeys and retention read the `events` table. Revenue reads `payments` joined to `identities`.
+5. Every report queries the `events` table directly (fast enough at this scale; the room flushes its buffer first, so numbers are current). Funnels, journeys and retention read the same table. Revenue reads `payments` joined to `identities`.
 6. The **Realtime** tab opens a WebSocket to the project room. Rooms use Cloudflare's "hibernation" mode, so an open but quiet dashboard costs almost nothing.
 7. **Claude via MCP** uses the same API with an API key you create in Stats settings.
 
@@ -185,7 +185,7 @@ When Stats outgrows free (more projects, public users), the upgrade path is: Wor
 | `users`, `workspaces` | You (Firebase uid), your workspace | tiny |
 | `projects`, `properties` | BookWorm → website + iOS app; site keys | tiny |
 | `connections` | RevenueCat / App Store Connect / Stripe credentials, **encrypted** with a key stored as a Cloudflare secret | tiny |
-| `events` | Every pageview, screen and custom event; one partition per month; repeated strings (pages, referrers) stored once in lookup tables to keep rows small | the big one |
+| `events` | Every pageview, screen and custom event; one partition per month; partitions older than 13 months are dropped nightly | the big one |
 | `rollup_hourly`, `rollup_daily` | Counts per site, page, source, country, device, platform | medium |
 | `identities` | Visitor or install → first touch, last touch, user id (later) | grows with users |
 | `payments`, `subscriptions` | Normalized money, one row per transaction | small |
