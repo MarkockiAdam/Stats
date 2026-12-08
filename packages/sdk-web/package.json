@@ -1,0 +1,12 @@
+{
+  "name": "@stats/sdk-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --format=iife --target=es2019 --outfile=../../dashboard/public/s.js && gzip -9 -c ../../dashboard/public/s.js | wc -c | xargs -I{} echo 's.js gzipped: {} bytes'"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "happy-dom": "^20.0.0"
+  }
+}
