@@ -188,10 +188,11 @@ export function classifyTraffic(input: {
   const utmSource = utm.source?.toLowerCase().trim();
   const aliasHost = utmSource !== undefined ? SOURCE_ALIASES[utmSource] : undefined;
   const utmKnown = aliasHost ? lookupHost(aliasHost) : utmSource && utmSource.includes(".") ? lookupHost(utmSource.replace(/^www\./, "")) : null;
-  const refKnown = ref ? lookupHost(ref) : null;
+  // A tagged link says where it was posted; the tag beats the referrer.
+  const refKnown = ref && !utmSource ? lookupHost(ref) : null;
 
   const sourceName =
-    utmKnown?.[0] ?? refKnown?.[0] ?? (utm.source ? utm.source.trim() : null) ?? ref ?? "Direct";
+    utmKnown?.[0] ?? (utm.source?.trim() ? utm.source.trim() : null) ?? refKnown?.[0] ?? ref ?? "Direct";
 
   if ((input.clickIds && input.clickIds.length > 0) || (base.medium && PAID_MEDIUM.test(base.medium))) {
     return { channel: "paid", source: sourceName === "Direct" ? "Paid" : sourceName, ...base };
@@ -211,7 +212,7 @@ export function classifyTraffic(input: {
   if (utm.source || utm.campaign) {
     return { channel: "campaign", source: utm.source ? sourceName : "Campaign", ...base };
   }
-  if (ref) return { channel: "referral", source: ref, ...base };
+  if (ref) return { channel: "referral", source: sourceName, ...base };
   return { channel: "direct", source: "Direct", ...base };
 }
 

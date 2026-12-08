@@ -3,16 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "migrate": "node --experimental-strip-types src/migrate.ts",
-    "seed": "node --experimental-strip-types src/seed.ts",
-    "backup": "node --experimental-strip-types src/backup.ts",
-    "db:serve": "node --experimental-strip-types src/dev-db.ts"
+    "migrate": "tsx src/migrate.ts",
+    "seed": "tsx src/seed.ts",
+    "backup": "tsx src/backup.ts",
+    "db:serve": "tsx src/dev-db.ts"
   },
   "dependencies": {
     "@stats/core": "workspace:*",
     "@stats/db": "workspace:*",
     "@electric-sql/pglite": "^0.6.3",
-    "@electric-sql/pglite-socket": "latest",
+    "@electric-sql/pglite-socket": "^0.3.3",
     "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.0"
   }
 }

@@ -19,7 +19,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.0
-        version: 4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7))
+        version: 4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15))
 
   packages/connectors:
     dependencies:
@@ -63,7 +63,7 @@ importers:
         specifier: ^0.6.3
         version: 0.6.3
       '@electric-sql/pglite-socket':
-        specifier: latest
+        specifier: ^0.3.3
         version: 0.3.3(@electric-sql/pglite-age@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite-pg_hashids@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite-pg_ivm@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite-pg_textsearch@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite-pg_uuidv7@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite-pgtap@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite-pgvector@0.1.3(@electric-sql/pglite@0.6.3))(@electric-sql/pglite@0.6.3)
       '@stats/core':
         specifier: workspace:*
@@ -74,6 +74,10 @@ importers:
       pg:
         specifier: ^8.13.0
         version: 8.23.1
+    devDependencies:
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
 
   worker:
     dependencies:
@@ -101,7 +105,7 @@ importers:
         version: 4.20260702.1
       wrangler:
         specifier: ^4.0.0
-        version: 4.172.0(@types/node@22.20.7)(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)))
+        version: 4.172.0(@types/node@22.20.7)(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15)))
 
 packages:
 
@@ -1261,6 +1265,11 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
+  tsx@4.23.15:
+    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   typescript@5.9.3:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
@@ -1443,14 +1452,14 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261207.1': {}
 
-  '@cloudflare/workers-utils@0.63.0(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)))':
+  '@cloudflare/workers-utils@0.63.0(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15)))':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
       dotenv: 16.3.1
       undici: 7.30.2
     optionalDependencies:
-      vitest: 4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7))
+      vitest: 4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -1922,13 +1931,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@22.20.7))':
+  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8(@types/node@22.20.7)
+      vite: 7.3.8(@types/node@22.20.7)(tsx@4.23.15)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -2371,6 +2380,12 @@ snapshots:
   tslib@2.9.1:
     optional: true
 
+  tsx@4.23.15:
+    dependencies:
+      esbuild: 0.28.2
+    optionalDependencies:
+      fsevents: 2.3.3
+
   typescript@5.9.3: {}
 
   undici-types@5.26.5: {}
@@ -2383,7 +2398,7 @@ snapshots:
     dependencies:
       pathe: 2.0.3
 
-  vite@7.3.8(@types/node@22.20.7):
+  vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -2394,11 +2409,12 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.20.7
       fsevents: 2.3.3
+      tsx: 4.23.15
 
-  vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)):
+  vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@22.20.7))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -2415,7 +2431,7 @@ snapshots:
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.1
-      vite: 7.3.8(@types/node@22.20.7)
+      vite: 7.3.8(@types/node@22.20.7)(tsx@4.23.15)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.20.7
@@ -2447,12 +2463,12 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261207.1
       '@cloudflare/workerd-windows-64': 1.20261207.1
 
-  wrangler@4.172.0(@types/node@22.20.7)(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7))):
+  wrangler@4.172.0(@types/node@22.20.7)(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15))):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261207.1)
       '@cloudflare/workers-types': 5.20261207.1
-      '@cloudflare/workers-utils': 0.63.0(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)))
+      '@cloudflare/workers-utils': 0.63.0(vitest@4.1.12(@types/node@22.20.7)(happy-dom@20.14.6)(vite@7.3.8(@types/node@22.20.7)(tsx@4.23.15)))
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0

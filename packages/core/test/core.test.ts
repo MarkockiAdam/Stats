@@ -110,6 +110,11 @@ describe("classifyTraffic", () => {
     expect(c("someblog.dev")).toMatchObject({ channel: "referral", source: "someblog.dev" });
     expect(c(null)).toMatchObject({ channel: "direct", source: "Direct" });
   });
+  it("a utm tag beats the referrer", () => {
+    expect(c("news.ycombinator.com", { source: "newsletter", campaign: "dec" })).toMatchObject({ channel: "email", source: "newsletter", campaign: "dec", referrer: "news.ycombinator.com" });
+    expect(c("reddit.com", { source: "podcast" })).toMatchObject({ channel: "campaign", source: "podcast" });
+    expect(c("google.com", { source: "chatgpt.com" })).toMatchObject({ channel: "ai", source: "ChatGPT" });
+  });
   it("uses UTM tags", () => {
     expect(c(null, { source: "chatgpt.com" })).toMatchObject({ channel: "ai", source: "ChatGPT" });
     expect(c(null, { source: "newsletter", medium: "email" })).toMatchObject({ channel: "email" });
