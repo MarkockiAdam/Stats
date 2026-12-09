@@ -5,7 +5,8 @@
 //   pnpm seed --email you@example.com   owner of the demo workspace (default: dev@local)
 
 import { hash64, makeSiteKey, newId, type StoredEvent, type NormalizedPayment, type Channel } from "@stats/core";
-import { connectPg, recordPayment, upsertSubscription, writeBatch } from "@stats/db";
+import { recordPayment, upsertSubscription, writeBatch } from "@stats/db";
+import { connect } from "./connect.js";
 import { loadEnv, requireDatabaseUrl } from "./env.js";
 
 const env = loadEnv();
@@ -16,7 +17,7 @@ if (env.ENVIRONMENT === "production" && !process.argv.includes("--force")) {
 const emailArg = process.argv.indexOf("--email");
 const email = emailArg > 0 ? process.argv[emailArg + 1]! : "dev@local";
 
-const sql = await connectPg(requireDatabaseUrl());
+const sql = await connect(requireDatabaseUrl());
 
 // deterministic randomness, so runs are comparable
 let seed = 42;

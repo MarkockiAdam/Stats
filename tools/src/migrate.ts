@@ -1,9 +1,9 @@
 // Applies database migrations to DATABASE_URL (Neon, or the local dev database).
-import { connectPg } from "@stats/db";
+import { connect } from "./connect.js";
 import { migrate } from "@stats/db/node";
 import { requireDatabaseUrl } from "./env.js";
 
-const sql = await connectPg(requireDatabaseUrl());
+const sql = await connect(requireDatabaseUrl());
 try {
   const applied = await migrate(sql, (s) => console.log(s));
   console.log(applied.length ? `${applied.length} migration(s) applied` : "schema up to date");

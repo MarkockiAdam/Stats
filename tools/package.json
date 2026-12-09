@@ -9,10 +9,11 @@
     "db:serve": "tsx src/dev-db.ts"
   },
   "dependencies": {
-    "@stats/core": "workspace:*",
-    "@stats/db": "workspace:*",
     "@electric-sql/pglite": "^0.6.3",
     "@electric-sql/pglite-socket": "^0.3.3",
+    "@neondatabase/serverless": "^1.2.2",
+    "@stats/core": "workspace:*",
+    "@stats/db": "workspace:*",
     "pg": "^8.13.0"
   },
   "devDependencies": {

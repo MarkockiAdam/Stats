@@ -5,10 +5,10 @@
 import { createWriteStream, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createGzip } from "node:zlib";
-import { connectPg } from "@stats/db";
+import { connect } from "./connect.js";
 import { requireDatabaseUrl } from "./env.js";
 
-const sql = await connectPg(requireDatabaseUrl());
+const sql = await connect(requireDatabaseUrl());
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const dir = join(import.meta.dirname, "..", "..", "backups", stamp);
 mkdirSync(dir, { recursive: true });

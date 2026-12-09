@@ -13,3 +13,4 @@ coverage/
 sdk-swift/.build/
 sdk-swift/.swiftpm/
 !.env.example
+.neon
