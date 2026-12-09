@@ -69,7 +69,7 @@ You create three free accounts; nothing needs a card.
    cd worker && npx wrangler secret put DATABASE_URL && npx wrangler secret put ENCRYPTION_KEY && npx wrangler secret put FIREBASE_PROJECT_ID
    ```
    Optionally `ALLOWED_EMAILS` (comma-separated) to let more people sign in. Otherwise only the first account ever created gets in.
-4. `pnpm deploy`. The dashboard, API and tracking script are now at `https://stats.<your-subdomain>.workers.dev`.
+4. `pnpm run deploy`. The dashboard, API and tracking script are now at `https://stats.<your-subdomain>.workers.dev`.
 
 Keep `ENCRYPTION_KEY` somewhere safe: it encrypts the Stripe/RevenueCat/App Store keys you connect.
 
