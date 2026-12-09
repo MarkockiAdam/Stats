@@ -14,3 +14,6 @@ sdk-swift/.build/
 sdk-swift/.swiftpm/
 !.env.example
 .neon
+
+# Dashboard Firebase web config is public by design; the root .env.production holds secrets and stays ignored.
+!dashboard/.env.production
